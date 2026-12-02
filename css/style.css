@@ -2065,3 +2065,48 @@ body {
 .task-panel {
   touch-action: pan-y;
 }
+
+.install-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 14px 18px 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--text);
+}
+.install-banner[hidden] { display: none; }
+.install-icon { width: 26px; height: 26px; flex: none; color: var(--accent); }
+[data-theme^="light"] .install-icon { color: var(--accent-ink); }
+.install-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.install-text strong { font-size: 15px; font-weight: 700; }
+.install-text span { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.install-go {
+  flex: none;
+  border: 0;
+  border-radius: 12px;
+  min-height: 40px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.install-close {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 24px;
+  line-height: 1;
+  min-width: 32px;
+  min-height: 40px;
+}
+.install-go:focus-visible, .install-close:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (max-width: 480px) {
+  .install-banner { margin: 12px 14px 0; gap: 10px; padding: 12px; }
+  .install-icon { display: none; }
+}
