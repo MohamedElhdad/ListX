@@ -954,3 +954,37 @@ function positionFeedback() {
 window.visualViewport?.addEventListener('resize', positionFeedback);
 window.visualViewport?.addEventListener('scroll', positionFeedback);
 positionFeedback();
+
+// Install banner: only for visitors who have not installed the app.
+(() => {
+  const banner = $("#install-banner");
+  if (!banner) return;
+  const installed = () =>
+    matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (installed() || storage.get("install-dismissed") === "1") return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let deferred = null;
+  const show = () => { if (!installed()) banner.hidden = false; };
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferred = e;
+    show();
+  });
+  window.addEventListener("appinstalled", () => { banner.hidden = true; deferred = null; });
+  if (ios) {
+    $("#install-sub").textContent = "Tap Share, then Add to Home Screen.";
+    $("#install-go").hidden = true;
+    show();
+  }
+  $("#install-go").addEventListener("click", async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    await deferred.userChoice.catch(() => {});
+    deferred = null;
+    banner.hidden = true;
+  });
+  $("#install-close").addEventListener("click", () => {
+    banner.hidden = true;
+    storage.set("install-dismissed", "1");
+  });
+})();
