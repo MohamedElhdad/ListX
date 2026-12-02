@@ -83,3 +83,4 @@ self.addEventListener("fetch", (event) => {
     }),
   );
 });
+// Rebuild trigger: Pages deploy retry for v20.
