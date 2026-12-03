@@ -86,3 +86,26 @@ aria-labels on all icon buttons ("Open appearance settings", "Dismiss notificati
 
 ## 10. Not verified (device checks and gaps)
 Real Android WebAPK install and update, launch delay on the phone, touch drag on a real device, iOS Safari standalone behavior, and the true cause of any slow phone launch.
+
+
+## 11. Install banner (v20)
+Invites visitors who have not installed the app to install it. Markup: `#install-banner` in index.html (a title, `#install-sub` line, `#install-go` button, `#install-close` dismiss button), styles in css/style.css, logic at the end of js/app.js.
+- Hidden by default (the `hidden` attribute). It never shows inside the installed app: the check is `matchMedia("(display-mode: standalone)").matches || navigator.standalone === true`.
+- It also never shows when the prefixed storage key `install-dismissed` is `"1"`, which the close button sets.
+- Android/Chrome: it appears only after Chrome fires `beforeinstallprompt` (the browser decides the app is installable and not installed yet). The event is prevented and kept, and the Install button calls `prompt()` on it.
+- iOS has no `beforeinstallprompt`, so there the banner shows straight away, `#install-sub` reads "Tap Share, then Add to Home Screen.", and `#install-go` is hidden.
+- `appinstalled` hides the banner and drops the saved prompt. After a visitor answers the prompt, the banner is hidden either way.
+- Chrome counts an already-installed app as installed, so a phone that already has ListX shows no banner even in a normal browser tab. That is expected, not a failure.
+- The banner adds no request and no startup work; it only listens for the browser event.
+
+## 12. Anonymous usage counter (v21)
+Two running totals, no per-person data: how many devices opened the app, and how many of them installed it.
+- Counted: one `visitors` hit per device the first time the app is opened, and one `installs` hit per device on `appinstalled` or on the first open in standalone display mode.
+- Counted once: the device keeps `lx-counted-visit` and `lx-counted-install` in raw localStorage. These are deliberately outside the prefixed app storage, so the counter never touches task data. A reload, a second tab or a later open sends nothing.
+- What is sent: one GET to `https://abacus.jasoncameron.dev/hit/listx-mohamed/visitors` or `.../installs`. No task text, no ids, no cookies, no page content, no per-visit history.
+- When: after the `load` event, inside `requestIdleCallback` (fallback `setTimeout` 1.2 s), with `keepalive` and `mode: "no-cors"`. The page never waits for it, failures are ignored, and offline use is unchanged.
+- Guards: it does nothing outside http(s), and nothing when localStorage is unavailable (private mode), so a blocked store cannot produce repeated counts.
+- Reading the numbers: `https://abacus.jasoncameron.dev/get/listx-mohamed/visitors` and `https://abacus.jasoncameron.dev/get/listx-mohamed/installs` both answer `{"value": n}`.
+- Limits to keep in mind: it counts browsers, not people (cleared site data or a second device counts again); an install that is never opened is not counted; there is no date breakdown, only two totals; the counts are public, so treat them as a trend, not an audit.
+- This is the one exception to the "no analytics" line in section 1. The app still has no account, no backend of its own, and no task data anywhere but the device.
+- Version note: v20 is the install banner and v21 is this counter, so `sw.js` now caches `listx:<scope>:v21`. Section 3 still records the file list as of v19.
