@@ -988,3 +988,60 @@ positionFeedback();
     storage.set("install-dismissed", "1");
   });
 })();
+
+
+// Anonymous usage counter: counts each device once, sends no task data and no
+// cookies, and never makes the page wait. It runs after the app is idle.
+(function countUsage() {
+  const ENDPOINT = "https://abacus.jasoncameron.dev/hit/listx-mohamed/";
+  const VISIT_FLAG = "lx-counted-visit";
+  const INSTALL_FLAG = "lx-counted-install";
+  if (!/^https?:$/.test(location.protocol)) return;
+  let store = null;
+  try {
+    store = window.localStorage;
+  } catch (error) {
+    store = null;
+  }
+  const counted = (flag) => {
+    try {
+      return !store || store.getItem(flag) === "1";
+    } catch (error) {
+      return true;
+    }
+  };
+  const remember = (flag) => {
+    try {
+      if (store) store.setItem(flag, "1");
+    } catch (error) {
+      /* storage full or blocked: the count simply repeats */
+    }
+  };
+  const send = (key, flag) => {
+    if (counted(flag)) return;
+    remember(flag);
+    try {
+      fetch(ENDPOINT + key + "?t=" + Date.now(), {
+        mode: "no-cors",
+        cache: "no-store",
+        keepalive: true,
+      }).catch(() => {});
+    } catch (error) {
+      /* offline or blocked: never affects the app */
+    }
+  };
+  const standalone = () =>
+    matchMedia("(display-mode: standalone)").matches ||
+    navigator.standalone === true;
+  const run = () => {
+    send("visitors", VISIT_FLAG);
+    if (standalone()) send("installs", INSTALL_FLAG);
+  };
+  window.addEventListener("appinstalled", () => send("installs", INSTALL_FLAG));
+  const later = () => {
+    if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 3000 });
+    else setTimeout(run, 1200);
+  };
+  if (document.readyState === "complete") later();
+  else window.addEventListener("load", later, { once: true });
+})();
