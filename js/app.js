@@ -81,14 +81,14 @@ function persist() {
   storage.set("tasks", JSON.stringify(tasks));
 }
 const PALETTES = {
-  dark: "#111a17",
-  "dark-blue": "#111725",
-  graphite: "#19181e",
+  dark: "#0c0f0e",
+  "dark-blue": "#0c0e13",
+  graphite: "#100e11",
   obsidian: "#0a0b0d",
-  petrol: "#0d1c20",
-  espresso: "#1c1714",
+  petrol: "#0b0f10",
+  espresso: "#110e0d",
   light: "#f8f5ef",
-  "light-blue": "#f0f4fa",
+  "light-blue": "#eaeef3",
   "light-sage": "#faf1f5",
 };
 const SIZE_MIN = 12;
