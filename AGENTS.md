@@ -1,4 +1,4 @@
-# AGENT.md: ListX (vanilla JS, live app), full reference
+# AGENTS.md: ListX (vanilla JS, live app), full reference
 
 Read this before changing anything. It records how ListX behaves so a change or refactor can keep every feature, modal, button and theme exactly as it is. This file documents the live vanilla JS app at the repo root (`/ListX/`). Behavior is as v14 (commit 075401f) plus v18 (persisted filter, Done-add toast) and v19 (swipe to switch filters). A separate React preview lives in `react-preview/` with its own AGENT.md; it is not the live app. If code and this file disagree, the code in the repo root is the truth.
 
